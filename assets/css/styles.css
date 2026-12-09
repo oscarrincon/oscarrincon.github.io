@@ -353,3 +353,14 @@ ul.cs-list { list-style: disc; }
   .carousel__track img { width: 78vw; }
   .carousel__btn { display: none; }
 }
+
+/* ---------- Effects (active only when main.js adds .fx; off with reduced motion) ---------- */
+.metric .v, .card__stats .v { font-variant-numeric: tabular-nums; }
+.fx .card__media img { translate: 0 var(--py, 0); scale: 1.14; transition: scale .6s cubic-bezier(.2,.7,.2,1); will-change: translate; }
+.fx .card:hover .card__media img { transform: none; scale: 1.18; }
+.fx .metrics .metric { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.fx .metrics.is-visible .metric { opacity: 1; transform: none; }
+.fx .metrics.is-visible .metric:nth-child(2) { transition-delay: .08s; }
+.fx .metrics.is-visible .metric:nth-child(3) { transition-delay: .16s; }
+.fx .metrics.is-visible .metric:nth-child(4) { transition-delay: .24s; }
+.fx .metrics.is-visible .metric:nth-child(5) { transition-delay: .32s; }
