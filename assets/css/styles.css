@@ -364,3 +364,28 @@ ul.cs-list { list-style: disc; }
 .fx .metrics.is-visible .metric:nth-child(3) { transition-delay: .16s; }
 .fx .metrics.is-visible .metric:nth-child(4) { transition-delay: .24s; }
 .fx .metrics.is-visible .metric:nth-child(5) { transition-delay: .32s; }
+
+/* ---------- Lightbox (carousel images) ---------- */
+.carousel__track img.is-zoomable { cursor: zoom-in; }
+.carousel__track img.is-zoomable:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+html.lightbox-open { overflow: hidden; }
+.lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; }
+.lightbox::backdrop { background: rgba(10,10,12,.92); }
+.lightbox[open] { display: grid; place-items: center; animation: lb-in .25s ease; }
+.lightbox__fig { margin: 0; display: grid; justify-items: center; gap: 14px; width: 100%; height: 100%; align-content: center; padding: 64px 88px 24px; box-sizing: border-box; }
+.lightbox__fig img { max-width: 100%; max-height: calc(100dvh - 130px); width: auto; height: auto; object-fit: contain; border-radius: 12px; cursor: zoom-out; }
+.lightbox__count { font-size: 14px; color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
+.lightbox__btn { position: fixed; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); cursor: pointer; display: grid; place-items: center; }
+.lightbox__btn:hover { background: rgba(255,255,255,.24); }
+.lightbox__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lightbox__close { top: 20px; right: 20px; }
+.lightbox__prev { left: 24px; top: 50%; transform: translateY(-50%); }
+.lightbox__next { right: 24px; top: 50%; transform: translateY(-50%); }
+.lightbox.is-single .lightbox__prev, .lightbox.is-single .lightbox__next, .lightbox.is-single .lightbox__count { display: none; }
+@keyframes lb-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 809px) {
+  .lightbox__fig { padding: 64px 12px 84px; }
+  .lightbox__fig img { max-height: calc(100dvh - 190px); }
+  .lightbox__prev, .lightbox__next { top: auto; bottom: 16px; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } }
