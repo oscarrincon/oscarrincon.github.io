@@ -141,9 +141,11 @@ document.querySelectorAll('.carousel').forEach((c) => {
     list = imgs; opener = el; show(i);
     dlg.showModal();
     document.documentElement.classList.add('lightbox-open');
+    window.lenis?.stop();
   };
   dlg.addEventListener('close', () => {
     document.documentElement.classList.remove('lightbox-open');
+    window.lenis?.start();
     big.removeAttribute('src');
     opener?.focus();
   });
@@ -178,4 +180,18 @@ document.querySelectorAll('.carousel').forEach((c) => {
       });
     });
   });
+})();
+
+// ---------- Smooth (inertia) scrolling with Lenis ----------
+// Mouse wheel / trackpad only; phones keep native scrolling; off with "reduce motion".
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(pointer: coarse)').matches) return;
+  const s = document.createElement('script');
+  s.src = '/assets/js/lenis.min.js';
+  s.onload = () => {
+    if (typeof window.Lenis !== 'function') return;
+    window.lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true, anchors: true, autoRaf: true });
+  };
+  document.head.appendChild(s);
 })();
