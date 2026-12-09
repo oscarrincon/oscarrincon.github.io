@@ -108,3 +108,74 @@ document.querySelectorAll('.carousel').forEach((c) => {
   window.addEventListener('resize', onScroll);
   update();
 })();
+
+// ---------- Lightbox: click a carousel image to expand it ----------
+(() => {
+  const sets = [...document.querySelectorAll('.carousel__track')];
+  if (!sets.length || typeof HTMLDialogElement === 'undefined') return;
+
+  const dlg = document.createElement('dialog');
+  dlg.className = 'lightbox';
+  dlg.setAttribute('aria-label', 'Image viewer');
+  dlg.innerHTML = `
+    <figure class="lightbox__fig"><img alt=""><figcaption class="lightbox__count"></figcaption></figure>
+    <button class="lightbox__btn lightbox__close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6 6 18" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="lightbox__btn lightbox__prev" type="button" aria-label="Previous image">
+      <svg viewBox="0 0 40 40" width="40" height="40"><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M22.5 12.5 15 20l7.5 7.5"/></svg></button>
+    <button class="lightbox__btn lightbox__next" type="button" aria-label="Next image">
+      <svg viewBox="0 0 40 40" width="40" height="40"><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.5 12.5 25 20l-7.5 7.5"/></svg></button>`;
+  document.body.appendChild(dlg);
+  const big = dlg.querySelector('img');
+  const count = dlg.querySelector('.lightbox__count');
+  let list = [], idx = 0, opener = null;
+
+  const show = (i) => {
+    idx = (i + list.length) % list.length;
+    big.src = list[idx].currentSrc || list[idx].src;
+    big.alt = list[idx].alt;
+    count.textContent = `${idx + 1} / ${list.length}`;
+    dlg.classList.toggle('is-single', list.length < 2);
+  };
+  const open = (imgs, i, el) => {
+    list = imgs; opener = el; show(i);
+    dlg.showModal();
+    document.documentElement.classList.add('lightbox-open');
+  };
+  dlg.addEventListener('close', () => {
+    document.documentElement.classList.remove('lightbox-open');
+    big.removeAttribute('src');
+    opener?.focus();
+  });
+
+  dlg.querySelector('.lightbox__close').addEventListener('click', () => dlg.close());
+  dlg.querySelector('.lightbox__prev').addEventListener('click', () => show(idx - 1));
+  dlg.querySelector('.lightbox__next').addEventListener('click', () => show(idx + 1));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.classList.contains('lightbox__fig')) dlg.close(); });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+  // Swipe on touch screens
+  let x0 = null;
+  dlg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+  });
+
+  sets.forEach((track) => {
+    const imgs = [...track.querySelectorAll('img')];
+    imgs.forEach((img, i) => {
+      img.classList.add('is-zoomable');
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', `Expand: ${img.alt}`);
+      img.addEventListener('click', () => open(imgs, i, img));
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(imgs, i, img); }
+      });
+    });
+  });
+})();
