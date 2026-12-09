@@ -389,3 +389,16 @@ html.lightbox-open { overflow: hidden; }
   .lightbox__prev, .lightbox__next { top: auto; bottom: 16px; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } }
+
+/* ---------- Smooth scrolling (Lenis) ---------- */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ---------- Arrow micro-interaction: diagonal ↗ turns to → on hover ---------- */
+a .arrow { transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+a:hover .arrow, a:focus-visible .arrow,
+.pill:hover .arrow, .pill:focus-visible .arrow { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { a .arrow { transition: none; } }
